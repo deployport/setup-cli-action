@@ -42,6 +42,9 @@ runs:
         echo "$bin_dir" >> "$GITHUB_PATH"
         export PATH="$bin_dir:$PATH"
 
-        installed="$("$bin_dir/deployport" version 2>/dev/null | head -n1 || true)"
-        echo "version=${installed}" >> "$GITHUB_OUTPUT"
+        # `deployport version` prints the version itself (on stderr). A
+        # non-zero exit here means the install is broken, so let it fail the
+        # step via `set -e` rather than swallowing the error.
+        installed="$("$bin_dir/deployport" version 2>&1)"
+        echo "version=${installed%%$'\n'*}" >> "$GITHUB_OUTPUT"
         echo "-----> Deployport CLI installed at $bin_dir/deployport"
