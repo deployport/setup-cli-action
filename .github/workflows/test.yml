@@ -1,0 +1,41 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  install:
+    name: install (${{ matrix.os }}, ${{ matrix.version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        version: [latest, 0.10.1]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Deployport CLI
+        id: setup
+        uses: ./
+        with:
+          version: ${{ matrix.version }}
+
+      - name: Assert CLI is on PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v deployport
+          deployport version
+
+      - name: Assert output was set
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${{ steps.setup.outputs.version }}" ]; then
+            echo "expected the action to report an installed version" >&2
+            exit 1
+          fi
+          echo "installed: ${{ steps.setup.outputs.version }}"

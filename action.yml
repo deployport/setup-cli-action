@@ -1,0 +1,47 @@
+name: 'Setup Deployport CLI'
+description: 'Install the Deployport CLI and add it to the PATH.'
+author: 'Deployport'
+branding:
+  icon: 'terminal'
+  color: 'blue'
+
+inputs:
+  version:
+    description: 'Version of the Deployport CLI to install (e.g. 0.10.2). Defaults to the latest release.'
+    required: false
+    default: 'latest'
+
+outputs:
+  version:
+    description: 'The version of the Deployport CLI that was installed.'
+    value: ${{ steps.install.outputs.version }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Install Deployport CLI
+      id: install
+      shell: bash
+      env:
+        DEPLOYPORT_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+
+        bin_dir="${RUNNER_TEMP:-/tmp}/deployport-cli/bin"
+        mkdir -p "$bin_dir"
+
+        echo "-----> Installing Deployport CLI (version: ${DEPLOYPORT_VERSION})"
+        curl -fsSL https://get.deployport.com \
+          | sh -s -- \
+            --version "${DEPLOYPORT_VERSION}" \
+            --bin-dir "$bin_dir" \
+            --no-edit-path \
+            --silent
+
+        # Make the CLI available to all subsequent steps in the job.
+        echo "$bin_dir" >> "$GITHUB_PATH"
+        export PATH="$bin_dir:$PATH"
+
+        installed="$("$bin_dir/deployport" version 2>/dev/null | head -n1 || true)"
+        echo "version=${installed}" >> "$GITHUB_OUTPUT"
+        echo "-----> Deployport CLI installed at $bin_dir/deployport"
