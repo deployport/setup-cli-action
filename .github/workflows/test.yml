@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        version: [latest, 0.10.1]
+        version: [latest, 0.51.0]
     steps:
       - uses: actions/checkout@v7
 

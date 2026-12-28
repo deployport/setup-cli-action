@@ -7,7 +7,7 @@ branding:
 
 inputs:
   version:
-    description: 'Version of the Deployport CLI to install (e.g. 0.10.2). Defaults to the latest release.'
+    description: 'Version of the Deployport CLI to install (e.g. 0.51.0). Defaults to the latest release.'
     required: false
     default: 'latest'
 
