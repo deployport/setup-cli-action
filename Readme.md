@@ -145,6 +145,26 @@ After the Authenticate step, one step deploys. The machine must be running:
   run: deployport machinery commands run acme-web-prod --timeout 15m -- sh -c "$(cat deploy.sh)"
 ```
 
+### Copy files with scp
+
+The role also needs `machinery:SSHMachine` and `machinery:Get` on the machine, and `iam:Destroy` on
+`iam:Session(*)` to log out.
+
+```yaml
+- name: Copy a file
+  run: |
+    scp -i "$(deployport iam ssh keys session --machine acme-web-prod)" \
+      -o StrictHostKeyChecking=accept-new \
+      app.tar.gz "$(deployport machinery show acme-web-prod --ssh-name):"
+
+- name: Log out
+  if: always()
+  run: deployport logout
+```
+
+The file lands in the home directory of the user `deployport`. Logging out ends the session, and its SSH
+key stops working. Without it, the session ends 1 hour after its last use.
+
 ## Inputs
 
 | Name      | Required | Default  | Description                                                        |
