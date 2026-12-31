@@ -54,20 +54,23 @@ repository stores no secret.
      "statements": [
        {
          "effect": "allow",
-         "actions": [
-           "machinery:CreateMachine",
-           "machinery:Get",
-           "machinery:RunCommand",
-           "machinery:GetCommands",
-           "machinery:SSHMachine",
-           "machinery:DestroyMachine"
-         ],
+         "actions": ["machinery:Create"],
+         "resources": ["machinery:WorkerPool(ci).Machine(acme-ci-*)"]
+       },
+       {
+         "effect": "allow",
+         "actions": ["machinery:Get", "machinery:Destroy"],
          "resources": ["machinery:Machine(acme-ci-*)"]
        },
        {
          "effect": "allow",
-         "actions": ["machinery:CreateMachine"],
-         "resources": ["machinery:WorkerPool(ci)"]
+         "actions": ["machinery:Run", "machinery:Get"],
+         "resources": ["machinery:Machine(acme-ci-*).CommandRun(*)"]
+       },
+       {
+         "effect": "allow",
+         "actions": ["machinery:Open"],
+         "resources": ["machinery:Machine(acme-ci-*).Session(ssh)"]
        }
      ]
    }
@@ -133,8 +136,8 @@ every other machine:
 ```json
 {
   "effect": "allow",
-  "actions": ["machinery:RunCommand", "machinery:GetCommands"],
-  "resources": ["machinery:Machine(acme-web-prod)"]
+  "actions": ["machinery:Run", "machinery:Get"],
+  "resources": ["machinery:Machine(acme-web-prod).CommandRun(*)"]
 }
 ```
 
@@ -147,8 +150,9 @@ After the Authenticate step, one step deploys. The machine must be running:
 
 ### Copy files with scp
 
-The role also needs `machinery:SSHMachine` and `machinery:Get` on the machine, and `iam:Destroy` on
-`iam:Session(*)` to log out.
+The role also needs `machinery:Open` on `machinery:Machine(acme-web-prod).Session(ssh)`,
+`machinery:Get` on `machinery:Machine(acme-web-prod)`, and `iam:Destroy` on `iam:Session(*)` to log
+out.
 
 ```yaml
 - name: Copy a file
